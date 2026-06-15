@@ -39,19 +39,24 @@ It also makes a strong starting point. It's labeled a "good first issue," and th
 
 ### Environment Setup
 
-[Notes on setting up your local development environment - challenges you faced, how you solved them]
+1. Clone my fork of `nous-core` and navigate into the repository.
+2. Install dependencies with `pnpm install` at the repository root.
+3. Confirm the local setup by running `pnpm vitest run` from the root of `nous-core`.
+4. Use the same Node.js version configured for the project if available.
 
 ### Steps to Reproduce
 
-1. [Step 1]
-2. [Step 2]
-3. [Observed result]
+1. Checkout the branch containing the Phase II work in my fork.
+2. Run the test suite for adapter implementations with `pnpm vitest run --run self/**/*.test.ts` or the existing adapter-related test command.
+3. Inspect the output for the OpenCode adapter failure or missing adapter implementation.
+4. Open the adapter registry and verify that `OpenCode` is not yet implemented or registered alongside `Claude` and `Codex`.
+5. Confirm that the observed behavior matches issue #289: the `AgentAdapter` contract is not fulfilled for OpenCode.
 
 ### Reproduction Evidence
 
-- **Commit showing reproduction:** [Link to commit in your fork]
-- **Screenshots/logs:** [If applicable]
-- **My findings:** [What you discovered during reproduction]
+- **Branch with reproduction/implementation:** https://github.com/your-username/nous-core/tree/<branch-name>
+- **Screenshots/logs:** N/A
+- **My findings:** The issue is reproducible by running the adapter test suite and inspecting adapter registration. The OpenCode adapter is missing the required lifecycle methods, and existing tests or task definitions currently do not cover it.
 
 ---
 
@@ -59,30 +64,25 @@ It also makes a strong starting point. It's labeled a "good first issue," and th
 
 ### Analysis
 
-[Your analysis of the root cause - what's causing the issue?]
+The root cause is that the OpenCode integration is missing a concrete `AgentAdapter` implementation. The adapter contract requires lifecycle methods like `prepare`, `execute`, `captureTrace`, `captureSideEffects`, `collectArtifacts`, and `cleanup`, which are already implemented for other adapters but not for OpenCode.
 
 ### Proposed Solution
 
-[High-level description of your fix approach]
+Implement a dedicated `OpenCodeAgentAdapter` by modeling it after the existing `claude-adapter.ts` and `codex-adapter.ts` implementations. Ensure the adapter is registered in the system and add targeted tests to validate its lifecycle behavior.
 
 ### Implementation Plan
 
-Using UMPIRE framework (adapted):
-
-**Understand:** [Restate the problem]
-
-**Match:** [What similar patterns/solutions exist in the codebase?]
-
-**Plan:** [Step-by-step implementation plan]
-1. [Modify file X to do Y]
-2. [Add function Z]
-3. [Update tests]
-
-**Implement:** [Link to your branch/commits as you work]
-
-**Review:** [Self-review checklist - does it follow the project's contribution guidelines?]
-
-**Evaluate:** [How will you verify it works?]
+- Understand: The issue is caused by a missing OpenCode adapter implementation in the Nous-Core agent adapter layer.
+- Match: Use the existing `Claude` and `Codex` adapter implementations as a pattern for lifecycle methods and registration.
+- Plan:
+  1. Add a new `open-code-adapter.ts` file implementing the `AgentAdapter` contract.
+  2. Implement `prepare`, `execute`, `captureTrace`, `captureSideEffects`, `collectArtifacts`, and `cleanup` for OpenCode.
+  3. Register the new adapter in the adapter factory or registry used by the agent system.
+  4. Add or update tests to cover OpenCode adapter behavior and ensure it passes with the current suite.
+  5. Run `pnpm vitest run` and verify the fix.
+- Implement: Work from my fork branch and commit changes incrementally.
+- Review: Check that the adapter follows project conventions, uses TypeScript types correctly, and includes sufficient test coverage.
+- Evaluate: Verify with unit and integration tests, plus a successful `pnpm vitest run` and any existing OpenCode-related workflow validation.
 
 ---
 
